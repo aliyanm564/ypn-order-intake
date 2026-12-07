@@ -1,0 +1,28 @@
+[
+  {
+    "file": "INV_01_PrairieSteel_PSS-88431.pdf",
+    "scenario": "Matches PO except an extra fuel surcharge line not on our PO.",
+    "supplier_id": "S-2001",
+    "invoice_number": "PSS-88431",
+    "invoice_date": "2026-11-20",
+    "our_po": "PF-PO-7712",
+    "subtotal": 6423.0,
+    "gst": 321.15,
+    "total": 6744.15,
+    "expected_flags": [
+      "EXTRA_CHARGE: 'Fuel surcharge' $45.00 not on PF-PO-7712"
+    ]
+  },
+  {
+    "file": "INV_02_Westgate_WIC-2207.pdf",
+    "scenario": "Clean 2-way match to our PO.",
+    "supplier_id": "S-2002",
+    "invoice_number": "WIC-2207",
+    "invoice_date": "2026-11-27",
+    "our_po": "PF-PO-7720",
+    "subtotal": 880.0,
+    "gst": 44.0,
+    "total": 924.0,
+    "expected_flags": []
+  }
+]

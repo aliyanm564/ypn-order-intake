@@ -1,0 +1,269 @@
+[
+  {
+    "file": "PO_01_Bowridge_BES-PO-24187.pdf",
+    "scenario": "Happy path. Known customer, all parts and prices match.",
+    "customer_id": "C-1001",
+    "customer_name": "Bowridge Energy Services Inc.",
+    "buyer_name": "Dana Kowalski",
+    "buyer_email": "dana.kowalski@bowridge.example",
+    "po_number": "BES-PO-24187",
+    "po_date": "2026-11-24",
+    "required_date_as_written": "2026-12-12",
+    "ship_to": "Bowridge Yard 3, 9205 48 Street SE, Calgary, AB  T2C 2R1",
+    "ship_via": "Customer pickup",
+    "terms": "Net 30",
+    "lines": [
+      {
+        "line": 1,
+        "customer_part_number": null,
+        "our_part_number": "PF-BRK-2040",
+        "description_on_po": "Steel mounting bracket 4x4x3/8 galv",
+        "qty": 120,
+        "uom": "EA",
+        "unit_price_on_po": 18.5,
+        "list_price": 18.5,
+        "extended": 2220.0
+      },
+      {
+        "line": 2,
+        "customer_part_number": null,
+        "our_part_number": "PF-PLT-1010",
+        "description_on_po": "Base plate 12x12x1 A36",
+        "qty": 24,
+        "uom": "EA",
+        "unit_price_on_po": 64.0,
+        "list_price": 64.0,
+        "extended": 1536.0
+      },
+      {
+        "line": 3,
+        "customer_part_number": null,
+        "our_part_number": "PF-ANC-0075",
+        "description_on_po": "Anchor bolt kit 3/4 x 12 (set of 4)",
+        "qty": 24,
+        "uom": "KT",
+        "unit_price_on_po": 31.6,
+        "list_price": 31.6,
+        "extended": 758.4
+      }
+    ],
+    "subtotal": 4514.4,
+    "tax_rate_for_order_ack": 0.05,
+    "expected_flags": []
+  },
+  {
+    "file": "PO_02_Lakeshore_4500118230.pdf",
+    "scenario": "Customer uses its own part numbers. Must map via cross-reference. Ship-to differs from bill-to.",
+    "customer_id": "C-1002",
+    "customer_name": "Lakeshore Process Equipment Ltd.",
+    "buyer_name": "Priya Raman",
+    "buyer_email": "praman@lakeshorepe.example",
+    "po_number": "4500118230",
+    "po_date": "2026-11-25",
+    "required_date_as_written": "2027-01-08",
+    "ship_to": "Lakeshore PE - Stoney Creek Plant, 600 Arvin Avenue, Stoney Creek, ON  L8E 5P1",
+    "ship_via": "LTL - Day & Ross",
+    "terms": "Net 45",
+    "lines": [
+      {
+        "line": 1,
+        "customer_part_number": "LPE-44817",
+        "our_part_number": "PF-FLG-0612",
+        "description_on_po": "FLANGE WN 6IN CL150 A105",
+        "qty": 16,
+        "uom": "EA",
+        "unit_price_on_po": 142.75,
+        "list_price": 142.75,
+        "extended": 2284.0
+      },
+      {
+        "line": 2,
+        "customer_part_number": "LPE-44820",
+        "our_part_number": "PF-CPL-0300",
+        "description_on_po": "PIPE SHOE 3IN WELDED",
+        "qty": 40,
+        "uom": "EA",
+        "unit_price_on_po": 57.9,
+        "list_price": 57.9,
+        "extended": 2316.0
+      },
+      {
+        "line": 3,
+        "customer_part_number": "LPE-51002",
+        "our_part_number": "PF-HYD-3310",
+        "description_on_po": "CYL MOUNT CLEVIS TYPE",
+        "qty": 6,
+        "uom": "EA",
+        "unit_price_on_po": 178.25,
+        "list_price": 178.25,
+        "extended": 1069.5
+      },
+      {
+        "line": 4,
+        "customer_part_number": "LPE-51190",
+        "our_part_number": "PF-ANC-0075",
+        "description_on_po": "ANCHOR KIT 3/4 X 12 SET/4",
+        "qty": 12,
+        "uom": "KT",
+        "unit_price_on_po": 31.6,
+        "list_price": 31.6,
+        "extended": 379.2
+      }
+    ],
+    "subtotal": 6048.7,
+    "tax_rate_for_order_ack": 0.13,
+    "expected_flags": []
+  },
+  {
+    "file": "PO_03_Coastline_CMF-3391.pdf",
+    "scenario": "Price mismatch: grating at $298.00 vs list $318.00 (old quote). Vague required date.",
+    "customer_id": "C-1003",
+    "customer_name": "Coastline Marine Fabricators Ltd.",
+    "buyer_name": "Marcus Leblanc",
+    "buyer_email": "purchasing@coastlinemarine.example",
+    "po_number": "CMF-3391",
+    "po_date": "2026-11-26",
+    "required_date_as_written": "ASAP - before Dec 15",
+    "ship_to": "Same as billing",
+    "ship_via": "Best way",
+    "terms": "Net 30",
+    "lines": [
+      {
+        "line": 1,
+        "customer_part_number": null,
+        "our_part_number": "PF-GRT-0450",
+        "description_on_po": "grating panels 3x10 galv",
+        "qty": 8,
+        "uom": "EA",
+        "unit_price_on_po": 298.0,
+        "list_price": 318.0,
+        "extended": 2384.0
+      },
+      {
+        "line": 2,
+        "customer_part_number": null,
+        "our_part_number": "PF-RLG-0350",
+        "description_on_po": "handrail 10ft 2 rail",
+        "qty": 6,
+        "uom": "EA",
+        "unit_price_on_po": 245.0,
+        "list_price": 245.0,
+        "extended": 1470.0
+      },
+      {
+        "line": 3,
+        "customer_part_number": null,
+        "our_part_number": "PF-STR-0750",
+        "description_on_po": "stair stringers 7 riser",
+        "qty": 2,
+        "uom": "EA",
+        "unit_price_on_po": 412.5,
+        "list_price": 412.5,
+        "extended": 825.0
+      }
+    ],
+    "subtotal": 4679.0,
+    "tax_rate_for_order_ack": 0.12,
+    "expected_flags": [
+      "PRICE_MISMATCH: line 1 PF-GRT-0450 PO $298.00 vs list $318.00",
+      "DATE_UNCLEAR: required date 'ASAP - before Dec 15' parsed as 2026-12-15, confirm with buyer"
+    ]
+  },
+  {
+    "file": "PO_04_GSLI_BC-2026-0917.pdf",
+    "scenario": "French-language PO. Line 3 part number PF-CVR-2400 does not exist in the item master.",
+    "customer_id": "C-1004",
+    "customer_name": "Groupe Saint-Laurent Industriel inc.",
+    "buyer_name": "Sophie Tremblay",
+    "buyer_email": "s.tremblay@gsli.example",
+    "po_number": "BC-2026-0917",
+    "po_date": "2026-11-27",
+    "required_date_as_written": "2027-01-15",
+    "ship_to": "Entrepot GSLI, 1450 rue Bergar, Laval, QC  H7L 4Z7",
+    "ship_via": "Transport Groupe Robert",
+    "terms": "Net 30",
+    "lines": [
+      {
+        "line": 1,
+        "customer_part_number": null,
+        "our_part_number": "PF-ENC-0800",
+        "description_on_po": "Boitier NEMA 4X 24 x 20 x 8 po, inox 304",
+        "qty": 4,
+        "uom": "EA",
+        "unit_price_on_po": 689.0,
+        "list_price": 689.0,
+        "extended": 2756.0
+      },
+      {
+        "line": 2,
+        "customer_part_number": null,
+        "our_part_number": "PF-CVR-2200",
+        "description_on_po": "Panneau de protection convoyeur 24 x 48 po",
+        "qty": 18,
+        "uom": "EA",
+        "unit_price_on_po": 96.8,
+        "list_price": 96.8,
+        "extended": 1742.4
+      },
+      {
+        "line": 3,
+        "customer_part_number": null,
+        "our_part_number": "PF-CVR-2400",
+        "description_on_po": "Panneau de protection convoyeur 24 x 60 po",
+        "qty": 6,
+        "uom": "EA",
+        "unit_price_on_po": 118.0,
+        "list_price": null,
+        "extended": 708.0
+      }
+    ],
+    "subtotal": 5206.4,
+    "tax_rate_for_order_ack": 0.14975,
+    "expected_flags": [
+      "UNKNOWN_PART: line 3 PF-CVR-2400 not found in item master (closest: PF-CVR-2200)"
+    ]
+  },
+  {
+    "file": "PO_05_Kestrel_KAS-00412.pdf",
+    "scenario": "New customer not in CRM. Should create a customer record on approval.",
+    "customer_id": null,
+    "customer_name": "Kestrel Agri Solutions Corp.",
+    "buyer_name": "Owen Fairbanks",
+    "buyer_email": "owen@kestrelagri.example",
+    "po_number": "KAS-00412",
+    "po_date": "2026-11-28",
+    "required_date_as_written": "2026-12-19",
+    "ship_to": "Kestrel Agri Solutions, 3315 Millar Avenue, Saskatoon, SK  S7P 0B2",
+    "ship_via": "Courier",
+    "terms": "Prepaid / credit card",
+    "lines": [
+      {
+        "line": 1,
+        "customer_part_number": null,
+        "our_part_number": "PF-TNK-5000",
+        "description_on_po": "Tank saddle 48 in dia (pair)",
+        "qty": 3,
+        "uom": "PR",
+        "unit_price_on_po": 1265.0,
+        "list_price": 1265.0,
+        "extended": 3795.0
+      },
+      {
+        "line": 2,
+        "customer_part_number": null,
+        "our_part_number": "PF-SHM-0100",
+        "description_on_po": "SS shim pack 4x4 10pc",
+        "qty": 10,
+        "uom": "PK",
+        "unit_price_on_po": 22.4,
+        "list_price": 22.4,
+        "extended": 224.0
+      }
+    ],
+    "subtotal": 4019.0,
+    "tax_rate_for_order_ack": 0.11,
+    "expected_flags": [
+      "NEW_CUSTOMER: Kestrel Agri Solutions Corp. not found in CRM, create on approval"
+    ]
+  }
+]

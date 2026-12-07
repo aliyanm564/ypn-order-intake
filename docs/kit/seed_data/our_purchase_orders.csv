@@ -1,0 +1,5 @@
+po_number,supplier_id,line,description,qty,uom,unit_price_cad
+PF-PO-7712,S-2001,1,"A36 plate 1"" x 48"" x 96""",3,SHT,1180.0
+PF-PO-7712,S-2001,2,HSS 4x4x1/4 x 20 ft,12,LGTH,236.5
+PF-PO-7720,S-2002,1,"Hot-dip galvanizing, grating panels",8,EA,74.0
+PF-PO-7720,S-2002,2,"Powder coat, handrail sections, safety yellow",6,EA,48.0

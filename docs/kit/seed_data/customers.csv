@@ -1,0 +1,5 @@
+customer_id,name,province,city,address,buyer_name,buyer_email,buyer_phone,payment_terms,tax_rate,tax_label,folder
+C-1001,Bowridge Energy Services Inc.,AB,Calgary,"1820 Centre Avenue NE, Calgary, AB  T2E 0A7",Dana Kowalski,dana.kowalski@bowridge.example,403-555-0172,Net 30,0.05,GST 5%,/Customers/Bowridge Energy Services
+C-1002,Lakeshore Process Equipment Ltd.,ON,Hamilton,"275 Burlington Street East, Hamilton, ON  L8L 4H3",Priya Raman,praman@lakeshorepe.example,905-555-0119,Net 45,0.13,HST 13%,/Customers/Lakeshore Process Equipment
+C-1003,Coastline Marine Fabricators Ltd.,BC,Delta,"7350 River Road, Delta, BC  V4G 1B9",Marcus Leblanc,purchasing@coastlinemarine.example,604-555-0163,Net 30,0.12,GST 5% + PST 7%,/Customers/Coastline Marine Fabricators
+C-1004,Groupe Saint-Laurent Industriel inc.,QC,Laval,"3100 boulevard Industriel, Laval, QC  H7L 4R9",Sophie Tremblay,s.tremblay@gsli.example,450-555-0137,Net 30,0.14975,GST 5% + QST 9.975%,/Customers/Groupe Saint-Laurent Industriel
