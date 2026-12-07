@@ -1,0 +1,3 @@
+supplier_id,name,address,email,terms
+S-2001,Prairie Steel Supply Ltd.,"6120 30 Street SE, Calgary, AB  T2C 1R1",ar@prairiesteel.example,Net 30
+S-2002,Westgate Industrial Coatings Inc.,"2815 61 Avenue SE, Calgary, AB  T2C 4V3",billing@westgatecoat.example,Net 15

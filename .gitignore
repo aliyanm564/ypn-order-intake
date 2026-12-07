@@ -1,0 +1,35 @@
+# secrets
+.env
+.env*.local
+*.pem
+
+# dependencies
+node_modules/
+
+# next.js
+.next/
+
+# vercel
+.vercel
+
+# supabase
+supabase/.temp/
+
+# merged from create-next-app (its ".env*" rule is left out so .env.example stays tracked)
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+/coverage
+/out/
+/build
+.DS_Store
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+*.tsbuildinfo
+next-env.d.ts
