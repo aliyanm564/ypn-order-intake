@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Editor-extension runtime files, not part of this project.
+    ".github/modernize/**",
   ]),
 ]);
 
