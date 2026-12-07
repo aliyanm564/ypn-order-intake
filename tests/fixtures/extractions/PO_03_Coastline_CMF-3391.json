@@ -3,11 +3,11 @@
   "meta": {
     "model": "claude-sonnet-5-5",
     "effort": "low",
-    "inputTokens": 5117,
-    "outputTokens": 532,
-    "durationMs": 3604,
-    "estimatedCostUsd": 0.015554,
-    "extractedAt": "2026-12-07T22:27:13.711Z"
+    "inputTokens": 5234,
+    "outputTokens": 557,
+    "durationMs": 4466,
+    "estimatedCostUsd": 0.016038,
+    "extractedAt": "2026-12-07T22:36:59.043Z"
   },
   "data": {
     "document_type": "purchase_order",
@@ -55,6 +55,6 @@
     ],
     "subtotal": 4679,
     "notes": "Pricing per your quote from last spring. Call Marcus w/ questions.",
-    "confidence_notes": "Phone is the company phone in the letterhead, used for buyer. Bill-to taken from letterhead address. Line 3 extended 825 as printed. Year for Dec 15 taken from PO date (2026). Footer states sample document."
+    "confidence_notes": "Buyer taken from 'Authorized by' since no buyer labelled. Phone is the company phone in letterhead. Bill-to address taken from letterhead address; no separate bill-to block. Year for Dec 15 taken from PO date. Line 3 extended 825 is printed (2 x 412.50)."
   }
 }

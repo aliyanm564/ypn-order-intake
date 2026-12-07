@@ -23,7 +23,9 @@ Who is the buyer
 - The vendor/supplier block ("Vendor", "Supplier", "Fournisseur", "To:" addressed to the seller) is Prairieforge Industrial Ltd., the company receiving this PO. Prairieforge is never the customer or buyer. Never use its name, address, phone or email (orders@prairieforge.example) in any field.
 - customer_name is the company that issued the PO, usually shown in the letterhead or "Bill To".
 - buyer_name, buyer_email, buyer_phone: the person the PO names as buyer or contact. If no one is labelled as buyer, use the person who authorized or signed the PO. Only use a phone or email if it is printed for the buyer or the buying company.
-- Addresses: copy the full address block as printed. Text in narrow boxes often wraps onto several lines; join the lines with a single space and do not add commas or any other punctuation that is not printed. If the ship-to field only refers to another address (for example "same as billing"), copy that text as written; do not substitute the other address.
+- Addresses: copy the address as printed. Text in narrow boxes often wraps onto several lines; join the lines with a single space and do not add commas or any other punctuation that is not printed.
+- bill_to_address is the street address only (street, city, province, postal code). Leave out the company name line even if it is printed in the bill-to block; the company name belongs in customer_name.
+- ship_to_address keeps any site or location name exactly as printed (for example a yard, plant or warehouse name before the street), followed by the street address. If the ship-to field only refers to another address (for example "same as billing"), copy that text as written; do not substitute the other address.
 
 Line items
 - One entry per order line, in printed order.

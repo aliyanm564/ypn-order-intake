@@ -4,7 +4,10 @@
  *   npm run compare:samples
  *   npm run compare:samples -- --only PO_03
  *   npm run compare:samples -- --verbose     # also list PASS / SKIPPED fields
+ *   npm run compare:samples -- --full        # run validateOrder too and compare EVERY
+ *                                            # answer-key field (CSV reference data)
  *
+ * Default mode compares extraction only (later-phase fields SKIPPED).
  * Exits non-zero if any field fails or a fixture is missing. No API calls.
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -17,6 +20,8 @@ import {
   summarize,
 } from "../src/lib/eval/compare-extraction";
 import { purchaseOrderExtractionSchema } from "../src/lib/extraction/schema";
+import { loadCsvRefData } from "./lib/csv-ref-data";
+import { loadAnswers, printFullReport, runFullComparison } from "./lib/full-compare";
 
 const ANSWER_KEY = path.join("docs", "kit", "test_answers", "customer_po_answers.json");
 const FIXTURES = path.join("tests", "fixtures", "extractions");
@@ -28,6 +33,12 @@ function argValue(flag: string): string | undefined {
 
 const verbose = process.argv.includes("--verbose");
 const only = argValue("--only")?.split(",").map((s) => s.trim()).filter(Boolean);
+
+if (process.argv.includes("--full")) {
+  const refData = { ...loadCsvRefData(), existingOrders: [] };
+  const failures = printFullReport(runFullComparison(loadAnswers(only), refData), verbose);
+  process.exit(failures > 0 ? 1 : 0);
+}
 
 const answers = answerKeySchema
   .parse(JSON.parse(readFileSync(ANSWER_KEY, "utf8")))

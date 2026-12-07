@@ -15,7 +15,8 @@
     "db:verify": "tsx scripts/verify-db.ts",
     "db:push": "supabase db push --remote",
     "extract:samples": "tsx --conditions=react-server scripts/extract-samples.ts",
-    "compare:samples": "tsx scripts/compare-samples.ts"
+    "compare:samples": "tsx scripts/compare-samples.ts",
+    "validate:samples": "tsx --conditions=react-server scripts/validate-samples.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",

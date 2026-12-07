@@ -3,11 +3,11 @@
   "meta": {
     "model": "claude-sonnet-5-5",
     "effort": "low",
-    "inputTokens": 5379,
+    "inputTokens": 5496,
     "outputTokens": 625,
-    "durationMs": 4477,
-    "estimatedCostUsd": 0.017008,
-    "extractedAt": "2026-12-07T22:27:09.933Z"
+    "durationMs": 3532,
+    "estimatedCostUsd": 0.017242,
+    "extractedAt": "2026-12-07T22:36:54.448Z"
   },
   "data": {
     "document_type": "purchase_order",

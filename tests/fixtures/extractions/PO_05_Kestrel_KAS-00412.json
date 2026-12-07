@@ -3,11 +3,11 @@
   "meta": {
     "model": "claude-sonnet-5-5",
     "effort": "low",
-    "inputTokens": 5277,
-    "outputTokens": 468,
-    "durationMs": 3716,
-    "estimatedCostUsd": 0.015234,
-    "extractedAt": "2026-12-07T22:27:21.966Z"
+    "inputTokens": 5394,
+    "outputTokens": 451,
+    "durationMs": 2720,
+    "estimatedCostUsd": 0.015298,
+    "extractedAt": "2026-12-07T22:37:05.289Z"
   },
   "data": {
     "document_type": "purchase_order",
@@ -16,7 +16,7 @@
     "buyer_name": "Owen Fairbanks",
     "buyer_email": "owen@kestrelagri.example",
     "buyer_phone": "306-555-0184",
-    "bill_to_address": "Kestrel Agri Solutions Corp. 3315 Millar Avenue, Saskatoon, SK S7P 0B2",
+    "bill_to_address": "3315 Millar Avenue, Saskatoon, SK S7P 0B2",
     "ship_to_address": "Kestrel Agri Solutions, 3315 Millar Avenue, Saskatoon, SK S7P 0B2",
     "po_number": "KAS-00412",
     "po_date": "2026-11-28",
