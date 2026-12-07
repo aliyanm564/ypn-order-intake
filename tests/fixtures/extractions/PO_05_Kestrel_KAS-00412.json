@@ -1,0 +1,51 @@
+{
+  "file": "PO_05_Kestrel_KAS-00412.pdf",
+  "meta": {
+    "model": "claude-sonnet-5-5",
+    "effort": "low",
+    "inputTokens": 5277,
+    "outputTokens": 468,
+    "durationMs": 3716,
+    "estimatedCostUsd": 0.015234,
+    "extractedAt": "2026-12-07T22:27:21.966Z"
+  },
+  "data": {
+    "document_type": "purchase_order",
+    "language": "en",
+    "customer_name": "Kestrel Agri Solutions Corp.",
+    "buyer_name": "Owen Fairbanks",
+    "buyer_email": "owen@kestrelagri.example",
+    "buyer_phone": "306-555-0184",
+    "bill_to_address": "Kestrel Agri Solutions Corp. 3315 Millar Avenue, Saskatoon, SK S7P 0B2",
+    "ship_to_address": "Kestrel Agri Solutions, 3315 Millar Avenue, Saskatoon, SK S7P 0B2",
+    "po_number": "KAS-00412",
+    "po_date": "2026-11-28",
+    "required_date_raw": "2026-12-19",
+    "required_date": "2026-12-19",
+    "ship_via": "Courier",
+    "terms": "Prepaid / credit card",
+    "lines": [
+      {
+        "line": 1,
+        "part_number_as_written": "PF-TNK-5000",
+        "description": "Tank saddle 48 in dia (pair)",
+        "qty": 3,
+        "uom": "PR",
+        "unit_price": 1265,
+        "extended": 3795
+      },
+      {
+        "line": 2,
+        "part_number_as_written": "PF-SHM-0100",
+        "description": "SS shim pack 4x4 10pc",
+        "qty": 10,
+        "uom": "PK",
+        "unit_price": 22.4,
+        "extended": 224
+      }
+    ],
+    "subtotal": 4019,
+    "notes": "First order with you guys - found you through a referral. Need a credit application?",
+    "confidence_notes": null
+  }
+}

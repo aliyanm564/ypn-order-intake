@@ -1,0 +1,60 @@
+{
+  "file": "PO_04_GSLI_BC-2026-0917.pdf",
+  "meta": {
+    "model": "claude-sonnet-5-5",
+    "effort": "low",
+    "inputTokens": 5363,
+    "outputTokens": 581,
+    "durationMs": 4196,
+    "estimatedCostUsd": 0.016536,
+    "extractedAt": "2026-12-07T22:27:18.122Z"
+  },
+  "data": {
+    "document_type": "purchase_order",
+    "language": "fr",
+    "customer_name": "Groupe Saint-Laurent Industriel inc.",
+    "buyer_name": "Sophie Tremblay",
+    "buyer_email": "s.tremblay@gsli.example",
+    "buyer_phone": "450-555-0137",
+    "bill_to_address": "Groupe Saint-Laurent Industriel inc. 3100 boulevard Industriel, Laval, QC H7L 4R9",
+    "ship_to_address": "Entrepot GSLI, 1450 rue Bergar, Laval, QC H7L 4Z7",
+    "po_number": "BC-2026-0917",
+    "po_date": "2026-11-27",
+    "required_date_raw": "2027-01-15",
+    "required_date": "2027-01-15",
+    "ship_via": "Transport Groupe Robert",
+    "terms": "Net 30",
+    "lines": [
+      {
+        "line": 1,
+        "part_number_as_written": "PF-ENC-0800",
+        "description": "Boitier NEMA 4X 24 x 20 x 8 po, inox 304",
+        "qty": 4,
+        "uom": "EA",
+        "unit_price": 689,
+        "extended": 2756
+      },
+      {
+        "line": 2,
+        "part_number_as_written": "PF-CVR-2200",
+        "description": "Panneau de protection convoyeur 24 x 48 po",
+        "qty": 18,
+        "uom": "EA",
+        "unit_price": 96.8,
+        "extended": 1742.4
+      },
+      {
+        "line": 3,
+        "part_number_as_written": "PF-CVR-2400",
+        "description": "Panneau de protection convoyeur 24 x 60 po",
+        "qty": 6,
+        "uom": "EA",
+        "unit_price": 118,
+        "extended": 708
+      }
+    ],
+    "subtotal": 5206.4,
+    "notes": "Veuillez confirmer la reception de ce bon de commande et la date d'expedition prevue.",
+    "confidence_notes": null
+  }
+}

@@ -13,6 +13,7 @@ import { formatEnvError, getPublicEnv, type PublicEnv } from "@/lib/env";
 const serverEnvSchema = z.object({
   ANTHROPIC_API_KEY: z.string().min(1),
   ANTHROPIC_MODEL: z.string().min(1).default("claude-sonnet-5-5"),
+  ANTHROPIC_EFFORT: z.enum(["low", "medium", "high", "xhigh", "max"]).optional(),
   SUPABASE_SECRET_KEY: z.string().min(1),
   RESEND_API_KEY: z.string().min(1),
   RESEND_FROM_EMAIL: z
@@ -32,6 +33,7 @@ export function getServerEnv(): ServerEnv {
     const parsed = serverEnvSchema.safeParse({
       ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
       ANTHROPIC_MODEL: process.env.ANTHROPIC_MODEL || undefined,
+      ANTHROPIC_EFFORT: process.env.ANTHROPIC_EFFORT || undefined,
       SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
       RESEND_API_KEY: process.env.RESEND_API_KEY,
       RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL || undefined,

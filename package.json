@@ -11,8 +11,11 @@
     "check:env": "tsx scripts/check-env.ts",
     "db:reset-demo": "tsx scripts/reset-demo.ts",
     "db:seed:generate": "tsx scripts/generate-seed.ts",
-    "db:types": "npx supabase gen types typescript --remote > src/lib/database.types.ts",
-    "db:verify": "tsx scripts/verify-db.ts"
+    "db:types": "supabase gen types typescript --remote > src/lib/database.types.ts",
+    "db:verify": "tsx scripts/verify-db.ts",
+    "db:push": "supabase db push --remote",
+    "extract:samples": "tsx --conditions=react-server scripts/extract-samples.ts",
+    "compare:samples": "tsx scripts/compare-samples.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",
@@ -33,6 +36,8 @@
     "csv-parse": "^7.0.3",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "pdf-lib": "^1.17.1",
+    "supabase": "3.5.0",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5",

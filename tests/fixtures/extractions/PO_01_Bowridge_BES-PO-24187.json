@@ -1,0 +1,60 @@
+{
+  "file": "PO_01_Bowridge_BES-PO-24187.pdf",
+  "meta": {
+    "model": "claude-sonnet-5-5",
+    "effort": "low",
+    "inputTokens": 5326,
+    "outputTokens": 552,
+    "durationMs": 4265,
+    "estimatedCostUsd": 0.016172,
+    "extractedAt": "2026-12-07T22:27:05.329Z"
+  },
+  "data": {
+    "document_type": "purchase_order",
+    "language": "en",
+    "customer_name": "Bowridge Energy Services Inc.",
+    "buyer_name": "Dana Kowalski",
+    "buyer_email": "dana.kowalski@bowridge.example",
+    "buyer_phone": "403-555-0172",
+    "bill_to_address": "Bowridge Energy Services Inc. 1820 Centre Avenue NE, Calgary, AB T2E 0A7",
+    "ship_to_address": "Bowridge Yard 3, 9205 48 Street SE, Calgary, AB T2C 2R1",
+    "po_number": "BES-PO-24187",
+    "po_date": "2026-11-24",
+    "required_date_raw": "2026-12-12",
+    "required_date": "2026-12-12",
+    "ship_via": "Customer pickup",
+    "terms": "Net 30",
+    "lines": [
+      {
+        "line": 1,
+        "part_number_as_written": "PF-BRK-2040",
+        "description": "Steel mounting bracket 4x4x3/8 galv",
+        "qty": 120,
+        "uom": "EA",
+        "unit_price": 18.5,
+        "extended": 2220
+      },
+      {
+        "line": 2,
+        "part_number_as_written": "PF-PLT-1010",
+        "description": "Base plate 12x12x1 A36",
+        "qty": 24,
+        "uom": "EA",
+        "unit_price": 64,
+        "extended": 1536
+      },
+      {
+        "line": 3,
+        "part_number_as_written": "PF-ANC-0075",
+        "description": "Anchor bolt kit 3/4 x 12 (set of 4)",
+        "qty": 24,
+        "uom": "KT",
+        "unit_price": 31.6,
+        "extended": 758.4
+      }
+    ],
+    "subtotal": 4514.4,
+    "notes": "Please confirm receipt and ready date. Mill certs required for plate.",
+    "confidence_notes": null
+  }
+}

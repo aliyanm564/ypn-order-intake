@@ -5,13 +5,14 @@
  *   npm run db:verify -- --yes  # no prompt
  *
  * Uses .env.local (publishable + secret keys) and, for catalog checks, the
- * Supabase CLI (`supabase db query --remote --read-only`), which needs you to
+ * pinned Supabase CLI (`supabase db query --remote --read-only`), which needs you to
  * be logged in to the CLI and linked to the project.
  *
  * WARNING: the final check runs the full demo reset (storage + reset_demo()),
  * which wipes all workflow data. That also cleans up the test rows it inserts.
  */
 import { execFileSync } from "node:child_process";
+import path from "node:path";
 
 import { createClient } from "@supabase/supabase-js";
 
@@ -55,11 +56,14 @@ const anon = createClient<Database>(
   { auth: { persistSession: false, autoRefreshToken: false } },
 );
 
+// The pinned Supabase CLI from devDependencies.
+const SUPABASE_BIN = path.join("node_modules", ".bin", "supabase");
+
 /** Runs a read-only SQL query on the linked project through the Supabase CLI. */
 function catalogQuery<T>(sql: string): T[] {
   const out = execFileSync(
-    "npx",
-    ["supabase", "db", "query", "--remote", "--read-only", "--output-format", "json", sql],
+    SUPABASE_BIN,
+    ["db", "query", "--remote", "--read-only", "--output-format", "json", sql],
     { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
   );
   const start = out.indexOf("{");
