@@ -1,0 +1,69 @@
+{
+  "file": "PO_02_Lakeshore_4500118230.pdf",
+  "meta": {
+    "model": "claude-sonnet-5-5",
+    "effort": "low",
+    "inputTokens": 5379,
+    "outputTokens": 625,
+    "durationMs": 4477,
+    "estimatedCostUsd": 0.017008,
+    "extractedAt": "2026-12-07T22:27:09.933Z"
+  },
+  "data": {
+    "document_type": "purchase_order",
+    "language": "en",
+    "customer_name": "Lakeshore Process Equipment Ltd.",
+    "buyer_name": "Priya Raman",
+    "buyer_email": "praman@lakeshorepe.example",
+    "buyer_phone": "905-555-0119",
+    "bill_to_address": "275 Burlington Street East, Hamilton, ON L8L 4H3",
+    "ship_to_address": "Lakeshore PE - Stoney Creek Plant, 600 Arvin Avenue, Stoney Creek, ON L8E 5P1",
+    "po_number": "4500118230",
+    "po_date": "2026-11-25",
+    "required_date_raw": "2027-01-08",
+    "required_date": "2027-01-08",
+    "ship_via": "LTL - Day & Ross",
+    "terms": "Net 45",
+    "lines": [
+      {
+        "line": 1,
+        "part_number_as_written": "LPE-44817",
+        "description": "FLANGE WN 6IN CL150 A105",
+        "qty": 16,
+        "uom": "EA",
+        "unit_price": 142.75,
+        "extended": 2284
+      },
+      {
+        "line": 2,
+        "part_number_as_written": "LPE-44820",
+        "description": "PIPE SHOE 3IN WELDED",
+        "qty": 40,
+        "uom": "EA",
+        "unit_price": 57.9,
+        "extended": 2316
+      },
+      {
+        "line": 3,
+        "part_number_as_written": "LPE-51002",
+        "description": "CYL MOUNT CLEVIS TYPE",
+        "qty": 6,
+        "uom": "EA",
+        "unit_price": 178.25,
+        "extended": 1069.5
+      },
+      {
+        "line": 4,
+        "part_number_as_written": "LPE-51190",
+        "description": "ANCHOR KIT 3/4 X 12 SET/4",
+        "qty": 12,
+        "uom": "KT",
+        "unit_price": 31.6,
+        "extended": 379.2
+      }
+    ],
+    "subtotal": 6048.7,
+    "notes": "Vendor must reference PO number on all packing slips and invoices. Ship-to differs from bill-to.",
+    "confidence_notes": null
+  }
+}

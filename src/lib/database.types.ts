@@ -58,8 +58,8 @@ export type Database = {
           actor_id?: string | null
           at?: string
           details?: NonNullable<Json>
-          hash: string
-          id: number
+          hash?: string
+          id?: number
           intake_document_id?: string | null
           prev_hash?: string | null
         }

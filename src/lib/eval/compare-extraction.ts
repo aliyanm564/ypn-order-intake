@@ -1,0 +1,217 @@
+/**
+ * Compares an extraction result with the answer key
+ * (docs/kit/test_answers/customer_po_answers.json). Pure logic, no I/O.
+ *
+ * The answer key uses different names and mixes extracted fields with
+ * fields produced by later phases (matching, enrichment, validation):
+ *
+ *   answer key                                  extraction schema
+ *   required_date_as_written                    required_date_raw
+ *   ship_to                                     ship_to_address
+ *   lines[].description_on_po                   lines[].description
+ *   lines[].unit_price_on_po                    lines[].unit_price
+ *   lines[].customer_part_number ?? our_part_number   lines[].part_number_as_written
+ *
+ * Later-phase fields are reported as SKIPPED, not failures.
+ */
+import { z } from "zod";
+
+import type { PurchaseOrderExtraction } from "@/lib/extraction/schema";
+
+// ---------------------------------------------------------------------------
+// Answer key shape
+// ---------------------------------------------------------------------------
+
+const answerLineSchema = z.object({
+  line: z.number(),
+  customer_part_number: z.string().nullable(),
+  our_part_number: z.string(),
+  description_on_po: z.string(),
+  qty: z.number(),
+  uom: z.string(),
+  unit_price_on_po: z.number(),
+  list_price: z.number().nullable(),
+  extended: z.number(),
+});
+
+export const answerEntrySchema = z.object({
+  file: z.string(),
+  scenario: z.string().optional(),
+  customer_id: z.string().nullable(),
+  customer_name: z.string(),
+  buyer_name: z.string(),
+  buyer_email: z.string(),
+  po_number: z.string(),
+  po_date: z.string(),
+  required_date_as_written: z.string(),
+  ship_to: z.string(),
+  ship_via: z.string(),
+  terms: z.string(),
+  lines: z.array(answerLineSchema),
+  subtotal: z.number(),
+  tax_rate_for_order_ack: z.number(),
+  expected_flags: z.array(z.string()),
+});
+
+export const answerKeySchema = z.array(answerEntrySchema);
+export type AnswerEntry = z.infer<typeof answerEntrySchema>;
+
+/**
+ * Answer-key fields that are NOT printed on the PDF. The answer key holds the
+ * final (enriched) value; extraction must return null for them, and a later
+ * phase fills them from the customer record (CLAUDE.md, "Comparing against
+ * the answer key").
+ */
+export const FILLED_BY_ENRICHMENT: Record<string, string[]> = {
+  "PO_03_Coastline_CMF-3391.pdf": ["buyer_email", "terms"],
+};
+
+// ---------------------------------------------------------------------------
+// Normalization
+// ---------------------------------------------------------------------------
+
+/** Free text (addresses, descriptions, names): case, whitespace, line breaks and commas ignored. */
+export function normalizeText(value: string): string {
+  return value.toLowerCase().replace(/[,\r\n]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+export const MONEY_TOLERANCE = 0.005;
+
+export function moneyEqual(a: number, b: number): boolean {
+  return Math.abs(a - b) <= MONEY_TOLERANCE + 1e-9;
+}
+
+type Kind = "text" | "exact" | "money" | "number";
+
+function matches(kind: Kind, expected: string | number | null, got: string | number | null): boolean {
+  if (expected === null || got === null) return expected === got;
+  switch (kind) {
+    case "text":
+      return typeof expected === "string" && typeof got === "string" && normalizeText(expected) === normalizeText(got);
+    case "exact":
+      return expected === got;
+    case "money":
+      return typeof expected === "number" && typeof got === "number" && moneyEqual(expected, got);
+    case "number":
+      return typeof expected === "number" && typeof got === "number" && expected === got;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Comparison
+// ---------------------------------------------------------------------------
+
+export type FieldStatus = "PASS" | "FAIL" | "SKIPPED";
+
+export type FieldResult = {
+  field: string;
+  status: FieldStatus;
+  expected?: unknown;
+  got?: unknown;
+  note?: string;
+};
+
+export type PoComparison = { file: string; results: FieldResult[] };
+
+/**
+ * Expected parsed required_date: the date in a DATE_UNCLEAR flag
+ * ("... parsed as YYYY-MM-DD ..."), otherwise the as-written text when it is
+ * already a YYYY-MM-DD date, otherwise null.
+ */
+export function expectedRequiredDate(answer: AnswerEntry): string | null {
+  for (const flag of answer.expected_flags) {
+    const m = /^DATE_UNCLEAR:.*parsed as (\d{4}-\d{2}-\d{2})/.exec(flag);
+    if (m) return m[1];
+  }
+  return /^\d{4}-\d{2}-\d{2}$/.test(answer.required_date_as_written)
+    ? answer.required_date_as_written
+    : null;
+}
+
+export function compareExtraction(answer: AnswerEntry, got: PurchaseOrderExtraction): PoComparison {
+  const results: FieldResult[] = [];
+  const enriched = new Set(FILLED_BY_ENRICHMENT[answer.file] ?? []);
+
+  const check = (field: string, kind: Kind, expected: string | number | null, actual: string | number | null) => {
+    const pass = matches(kind, expected, actual);
+    results.push(pass ? { field, status: "PASS" } : { field, status: "FAIL", expected, got: actual });
+  };
+
+  const top = (field: keyof PurchaseOrderExtraction, kind: Kind, expected: string | number | null) => {
+    const actual = got[field] as string | number | null;
+    if (enriched.has(field)) {
+      results.push(
+        actual === null
+          ? { field, status: "PASS", note: "expected null; filled by enrichment later" }
+          : {
+              field,
+              status: "FAIL",
+              expected: null,
+              got: actual,
+              note: "not printed on the PDF; expected null (filled by enrichment later)",
+            },
+      );
+      return;
+    }
+    check(field, kind, expected, actual);
+  };
+
+  top("customer_name", "text", answer.customer_name);
+  top("buyer_name", "text", answer.buyer_name);
+  top("buyer_email", "exact", answer.buyer_email);
+  top("po_number", "exact", answer.po_number);
+  top("po_date", "exact", answer.po_date);
+  top("required_date_raw", "exact", answer.required_date_as_written);
+  top("required_date", "exact", expectedRequiredDate(answer));
+  top("ship_to_address", "text", answer.ship_to);
+  top("ship_via", "text", answer.ship_via);
+  top("terms", "text", answer.terms);
+  top("subtotal", "money", answer.subtotal);
+
+  results.push(
+    got.lines.length === answer.lines.length
+      ? { field: "lines.count", status: "PASS" }
+      : { field: "lines.count", status: "FAIL", expected: answer.lines.length, got: got.lines.length },
+  );
+
+  answer.lines.forEach((expectedLine, i) => {
+    const p = `lines[${i + 1}]`;
+    const line = got.lines[i];
+    if (!line) {
+      results.push({ field: p, status: "FAIL", expected: `line ${expectedLine.line}`, got: "missing" });
+      return;
+    }
+    check(`${p}.line`, "number", expectedLine.line, line.line);
+    check(
+      `${p}.part_number_as_written`,
+      "exact",
+      expectedLine.customer_part_number ?? expectedLine.our_part_number,
+      line.part_number_as_written,
+    );
+    check(`${p}.description`, "text", expectedLine.description_on_po, line.description);
+    check(`${p}.qty`, "number", expectedLine.qty, line.qty);
+    check(`${p}.uom`, "exact", expectedLine.uom, line.uom);
+    check(`${p}.unit_price`, "money", expectedLine.unit_price_on_po, line.unit_price);
+    check(`${p}.extended`, "money", expectedLine.extended, line.extended);
+    if (expectedLine.customer_part_number !== null) {
+      results.push({
+        field: `${p}.our_part_number`,
+        status: "SKIPPED",
+        note: `${expectedLine.customer_part_number} -> ${expectedLine.our_part_number}: cross-reference mapping (Phase 3)`,
+      });
+    }
+    results.push({ field: `${p}.list_price`, status: "SKIPPED", note: "item master lookup (Phase 3)" });
+  });
+
+  results.push({ field: "customer_id", status: "SKIPPED", note: "customer matching (Phase 3)" });
+  results.push({ field: "tax_rate_for_order_ack", status: "SKIPPED", note: "tax rules (Phase 3)" });
+  results.push({ field: "expected_flags", status: "SKIPPED", note: "validation rules (Phase 3)" });
+
+  return { file: answer.file, results };
+}
+
+export function summarize(comparisons: PoComparison[]): Record<FieldStatus, number> {
+  const counts: Record<FieldStatus, number> = { PASS: 0, FAIL: 0, SKIPPED: 0 };
+  for (const c of comparisons) for (const r of c.results) counts[r.status]++;
+  return counts;
+}

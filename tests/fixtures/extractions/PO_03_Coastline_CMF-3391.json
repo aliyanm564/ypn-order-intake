@@ -1,0 +1,60 @@
+{
+  "file": "PO_03_Coastline_CMF-3391.pdf",
+  "meta": {
+    "model": "claude-sonnet-5-5",
+    "effort": "low",
+    "inputTokens": 5117,
+    "outputTokens": 532,
+    "durationMs": 3604,
+    "estimatedCostUsd": 0.015554,
+    "extractedAt": "2026-12-07T22:27:13.711Z"
+  },
+  "data": {
+    "document_type": "purchase_order",
+    "language": "en",
+    "customer_name": "Coastline Marine Fabricators Ltd.",
+    "buyer_name": "Marcus Leblanc",
+    "buyer_email": null,
+    "buyer_phone": "604-555-0163",
+    "bill_to_address": "7350 River Road, Delta, BC V4G 1B9",
+    "ship_to_address": "Same as billing",
+    "po_number": "CMF-3391",
+    "po_date": "2026-11-26",
+    "required_date_raw": "ASAP - before Dec 15",
+    "required_date": "2026-12-15",
+    "ship_via": "Best way",
+    "terms": null,
+    "lines": [
+      {
+        "line": 1,
+        "part_number_as_written": "PF-GRT-0450",
+        "description": "grating panels 3x10 galv",
+        "qty": 8,
+        "uom": "EA",
+        "unit_price": 298,
+        "extended": 2384
+      },
+      {
+        "line": 2,
+        "part_number_as_written": "PF-RLG-0350",
+        "description": "handrail 10ft 2 rail",
+        "qty": 6,
+        "uom": "EA",
+        "unit_price": 245,
+        "extended": 1470
+      },
+      {
+        "line": 3,
+        "part_number_as_written": "PF-STR-0750",
+        "description": "stair stringers 7 riser",
+        "qty": 2,
+        "uom": "EA",
+        "unit_price": 412.5,
+        "extended": 825
+      }
+    ],
+    "subtotal": 4679,
+    "notes": "Pricing per your quote from last spring. Call Marcus w/ questions.",
+    "confidence_notes": "Phone is the company phone in the letterhead, used for buyer. Bill-to taken from letterhead address. Line 3 extended 825 as printed. Year for Dec 15 taken from PO date (2026). Footer states sample document."
+  }
+}
