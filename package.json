@@ -8,7 +8,11 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "check:env": "tsx scripts/check-env.ts"
+    "check:env": "tsx scripts/check-env.ts",
+    "db:reset-demo": "tsx scripts/reset-demo.ts",
+    "db:seed:generate": "tsx scripts/generate-seed.ts",
+    "db:types": "npx supabase gen types typescript --remote > src/lib/database.types.ts",
+    "db:verify": "tsx scripts/verify-db.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",
@@ -26,6 +30,7 @@
     "@types/node": "^24.19.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "csv-parse": "^7.0.3",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
