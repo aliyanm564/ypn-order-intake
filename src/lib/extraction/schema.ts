@@ -131,8 +131,10 @@ const topProperties = {
   buyer_name: text("The buyer's name as printed."),
   buyer_email: text("The buyer's email as printed."),
   buyer_phone: text("The buyer's phone as printed."),
-  bill_to_address: text("Bill-to address as printed."),
-  ship_to_address: text("Ship-to address as printed, or its exact text if it refers elsewhere."),
+  bill_to_address: text("Bill-to street address as printed, without the company name."),
+  ship_to_address: text(
+    "Ship-to address as printed, including any site/location name, or its exact text if it refers elsewhere.",
+  ),
   po_number: text("The customer's PO number exactly as printed."),
   po_date: date("The PO date."),
   required_date_raw: text("The required/need-by date text exactly as printed."),

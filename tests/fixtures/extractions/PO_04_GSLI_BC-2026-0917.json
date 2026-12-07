@@ -3,11 +3,11 @@
   "meta": {
     "model": "claude-sonnet-5-5",
     "effort": "low",
-    "inputTokens": 5363,
-    "outputTokens": 581,
-    "durationMs": 4196,
-    "estimatedCostUsd": 0.016536,
-    "extractedAt": "2026-12-07T22:27:18.122Z"
+    "inputTokens": 5480,
+    "outputTokens": 561,
+    "durationMs": 3265,
+    "estimatedCostUsd": 0.01657,
+    "extractedAt": "2026-12-07T22:37:02.458Z"
   },
   "data": {
     "document_type": "purchase_order",
@@ -16,7 +16,7 @@
     "buyer_name": "Sophie Tremblay",
     "buyer_email": "s.tremblay@gsli.example",
     "buyer_phone": "450-555-0137",
-    "bill_to_address": "Groupe Saint-Laurent Industriel inc. 3100 boulevard Industriel, Laval, QC H7L 4R9",
+    "bill_to_address": "3100 boulevard Industriel, Laval, QC H7L 4R9",
     "ship_to_address": "Entrepot GSLI, 1450 rue Bergar, Laval, QC H7L 4Z7",
     "po_number": "BC-2026-0917",
     "po_date": "2026-11-27",
