@@ -26,8 +26,10 @@ export const DEFAULT_EFFORT = "low" as const;
 
 /** Upper bound for one response (JSON + any thinking). */
 const MAX_TOKENS = 16_000;
-/** Per-request timeout. */
+/** Default total time budget for one extraction (both attempts together). */
 const TIMEOUT_MS = 120_000;
+/** Don't start the retry unless at least this much of the budget is left after the delay. */
+const MIN_RETRY_BUDGET_MS = 15_000;
 /** One retry on 429 / 529 / overloaded, after this delay unless the API says otherwise. */
 const RETRY_DELAY_MS = 5_000;
 const MAX_RETRY_DELAY_MS = 30_000;
@@ -92,10 +94,10 @@ function retryDelayMs(err: unknown): number {
   return RETRY_DELAY_MS;
 }
 
-function toExtractionError(err: unknown): ExtractionError {
+function toExtractionError(err: unknown, timeoutMs: number): ExtractionError {
   if (err instanceof ExtractionError) return err;
   if (err instanceof Anthropic.APIConnectionTimeoutError) {
-    return new ExtractionError("timeout", `Anthropic request timed out after ${TIMEOUT_MS / 1000}s`);
+    return new ExtractionError("timeout", `Anthropic request timed out after ${Math.round(timeoutMs / 1000)}s`);
   }
   if (isRetryable(err)) {
     return new ExtractionError("rate_limited", `Anthropic API busy after one retry: ${(err as Error).message}`);
@@ -133,8 +135,13 @@ async function logAiCall(row: AiCallRow): Promise<void> {
  */
 export async function extractPurchaseOrder(
   pdf: Buffer,
-  options: { intakeDocumentId?: string } = {},
+  options: {
+    intakeDocumentId?: string;
+    /** Total time budget in ms, retry included. Callers with a hard limit (e.g. a 60s serverless function) pass less. */
+    timeoutMs?: number;
+  } = {},
 ): Promise<ExtractionResult> {
+  const timeoutMs = options.timeoutMs ?? TIMEOUT_MS;
   const env = getServerEnv();
   const model = env.ANTHROPIC_MODEL;
   const effort = env.ANTHROPIC_EFFORT ?? DEFAULT_EFFORT;
@@ -151,7 +158,9 @@ export async function extractPurchaseOrder(
 
     // maxRetries: 0 so the SDK doesn't retry on its own; we retry once below,
     // and only for 429 / 529 / overloaded.
-    const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 0, timeout: TIMEOUT_MS });
+    const deadline = started + timeoutMs;
+    const remaining = () => deadline - Date.now();
+    const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 0 });
     const request: Anthropic.MessageCreateParamsNonStreaming = {
       model,
       max_tokens: MAX_TOKENS,
@@ -176,11 +185,13 @@ export async function extractPurchaseOrder(
 
     let response: Anthropic.Message;
     try {
-      response = await client.messages.create(request);
+      response = await client.messages.create(request, { timeout: Math.max(1, remaining()) });
     } catch (err) {
       if (!isRetryable(err)) throw err;
-      await new Promise((resolve) => setTimeout(resolve, retryDelayMs(err)));
-      response = await client.messages.create(request);
+      const delay = retryDelayMs(err);
+      if (remaining() - delay < MIN_RETRY_BUDGET_MS) throw err;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+      response = await client.messages.create(request, { timeout: Math.max(1, remaining()) });
     }
 
     servedModel = response.model;
@@ -242,7 +253,7 @@ export async function extractPurchaseOrder(
       estimatedCostUsd: estimateCostUsd(servedModel, usage.input, usage.output),
     };
   } catch (err) {
-    const failure = toExtractionError(err);
+    const failure = toExtractionError(err, timeoutMs);
     await logAiCall({
       intake_document_id: options.intakeDocumentId ?? null,
       model: servedModel,

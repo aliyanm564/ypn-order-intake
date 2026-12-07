@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { canApprove, diffFields, flagKey, parseSingleDate, type PurchaseOrderExtraction, type RefData, validateOrder } from "@/lib/validation";
+import { ackKey, canApprove, diffFields, flagKey, parseSingleDate, staleAcknowledgements, type PurchaseOrderExtraction, type RefData, validateOrder } from "@/lib/validation";
 import { normalizeCompanyName, parseCanadianAddress } from "@/lib/validation/text";
 
 import { loadCsvRefData } from "../scripts/lib/csv-ref-data";
@@ -366,19 +366,53 @@ describe("PO 4 operator edits", () => {
   });
 });
 
-describe("canApprove", () => {
+describe("canApprove and acknowledgement keys", () => {
   const order = run(PO3); // DATE_UNCLEAR + PRICE_MISMATCH line 1 (both ack)
+  const priceAck = ackKey(order.flags.find((f) => f.code === "PRICE_MISMATCH")!);
+  const dateAck = ackKey(order.flags.find((f) => f.code === "DATE_UNCLEAR")!);
+
+  it("includes the values the acknowledgement was given for", () => {
+    expect(priceAck).toBe('PRICE_MISMATCH:line=1|{"po":"298.00","list":"318.00"}');
+    expect(dateAck).toBe('DATE_UNCLEAR|{"raw":"ASAP - before Dec 15","parsed":"2026-12-15"}');
+    expect(ackKey(run(PO5).flags[0])).toBe('NEW_CUSTOMER|{"name":"Kestrel Agri Solutions Corp."}');
+  });
 
   it("needs every ack flag acknowledged", () => {
     expect(canApprove(order.flags, [])).toBe(false);
-    expect(canApprove(order.flags, ["PRICE_MISMATCH:line=1"])).toBe(false);
-    expect(canApprove(order.flags, ["PRICE_MISMATCH:line=1", "DATE_UNCLEAR"])).toBe(true);
+    expect(canApprove(order.flags, [priceAck])).toBe(false);
+    expect(canApprove(order.flags, [priceAck, dateAck])).toBe(true);
     expect(canApprove([], [])).toBe(true);
   });
 
-  it("is false while a blocking flag exists, even if 'acknowledged'", () => {
+  it("does not accept the old identity-only keys", () => {
+    expect(canApprove(order.flags, ["PRICE_MISMATCH:line=1", "DATE_UNCLEAR"])).toBe(false);
+  });
+
+  it("treats an acknowledgement as stale after the price is edited (PO 3 line 1)", () => {
+    const current = { ...PO3, lines: PO3.lines.map((l) => (l.line === 1 ? { ...l, unit_price: 300 } : l)) };
+    const edited = run(PO3, { current });
+    // Still a mismatch ($300.00 vs $318.00), but the old acknowledgement was for $298.00.
+    expect(edited.flags.map(flagKey)).toContain("PRICE_MISMATCH:line=1");
+    expect(canApprove(edited.flags, [priceAck, dateAck])).toBe(false);
+    expect(staleAcknowledgements(edited.flags, [priceAck, dateAck])).toEqual([priceAck]);
+    const newPriceAck = ackKey(edited.flags.find((f) => f.code === "PRICE_MISMATCH")!);
+    expect(canApprove(edited.flags, [newPriceAck, dateAck])).toBe(true);
+  });
+
+  it("treats a date acknowledgement as stale after the date changes", () => {
+    const edited = run(PO3, { current: { ...PO3, required_date: "2026-12-14" } });
+    expect(canApprove(edited.flags, [priceAck, dateAck])).toBe(false);
+  });
+
+  it("treats a new-customer acknowledgement as stale after the name changes", () => {
+    const ack = ackKey(run(PO5).flags[0]);
+    const renamed = run(PO5, { current: { ...PO5, customer_name: "Kestrel Agri Solutions Ltd." } });
+    expect(canApprove(renamed.flags, [ack])).toBe(false);
+  });
+
+  it("is false while a blocking flag exists, whatever is acknowledged", () => {
     const blocked = run(PO4).flags;
-    expect(canApprove(blocked, blocked.map(flagKey))).toBe(false);
+    expect(canApprove(blocked, blocked.map(ackKey))).toBe(false);
   });
 });
 
