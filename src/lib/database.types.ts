@@ -487,7 +487,9 @@ export type Database = {
           acknowledged_flags: NonNullable<Json>
           approved_at: string | null
           approved_by: string | null
+          current_json: Json | null
           customer_id: string | null
+          email_draft: Json | null
           error_message: string | null
           extracted_json: Json | null
           file_sha256: string | null
@@ -510,7 +512,9 @@ export type Database = {
           acknowledged_flags?: NonNullable<Json>
           approved_at?: string | null
           approved_by?: string | null
+          current_json?: Json | null
           customer_id?: string | null
+          email_draft?: Json | null
           error_message?: string | null
           extracted_json?: Json | null
           file_sha256?: string | null
@@ -532,7 +536,9 @@ export type Database = {
           acknowledged_flags?: NonNullable<Json>
           approved_at?: string | null
           approved_by?: string | null
+          current_json?: Json | null
           customer_id?: string | null
+          email_draft?: Json | null
           error_message?: string | null
           extracted_json?: Json | null
           file_sha256?: string | null

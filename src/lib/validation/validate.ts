@@ -4,6 +4,7 @@
  * randomness. Runs in the browser (live re-check on every edit) and on the
  * server (final check on Approve).
  */
+import { isProvinceCode, normalizeReviewCurrent } from "./current";
 import { parseSingleDate } from "./dates";
 import { makeFlag } from "./flags";
 import { formatMoney, fromCents, lineExtendedCents, taxCents, toCents } from "./money";
@@ -84,17 +85,27 @@ export function matchCustomer(
 // validateOrder
 // ---------------------------------------------------------------------------
 
-export function validateOrder({ extracted, current, refData, documentId }: ValidateOrderInput): ValidatedOrder {
+export function validateOrder({ extracted, current: rawCurrent, refData, documentId }: ValidateOrderInput): ValidatedOrder {
   const flags: Flag[] = [];
+  const current = normalizeReviewCurrent(rawCurrent);
+  const taxProvinceOverride = current.tax_province ?? null;
 
   // --- Fields, with source pdf / operator --------------------------------
-  const sourceOf = <K extends keyof PurchaseOrderExtraction>(key: K): FieldSource =>
+  type ScalarKey = Exclude<keyof PurchaseOrderExtraction, "lines">;
+  const sourceOf = <K extends ScalarKey>(key: K): FieldSource =>
     deepEqual(current[key], extracted[key]) ? "pdf" : "operator";
-  const field = <K extends keyof PurchaseOrderExtraction>(key: K) =>
+  const field = <K extends ScalarKey>(key: K) =>
     ({ value: current[key], source: sourceOf(key) }) as Sourced<PurchaseOrderExtraction[K]>;
 
-  // --- Customer match ----------------------------------------------------
-  const match = matchCustomer(refData.customers, current.buyer_email, current.customer_name);
+  // --- Customer match (or the operator's choice) ----------------------------
+  const override = current.customer_override;
+  const chosen =
+    override?.kind === "existing" ? refData.customers.find((c) => c.customer_id === override.customer_id) : undefined;
+  const match: { record: RefCustomer; matched_by: "email_domain" | "name" | "operator" } | null = chosen
+    ? { record: chosen, matched_by: "operator" }
+    : override?.kind === "new"
+      ? null
+      : matchCustomer(refData.customers, current.buyer_email, current.customer_name);
   const record = match?.record ?? null;
 
   // --- Enrichment: fill what the PDF lacks from the customer record --------
@@ -144,19 +155,23 @@ export function validateOrder({ extracted, current, refData, documentId }: Valid
   if (match) {
     customer = { kind: "matched", customer_id: match.record.customer_id, matched_by: match.matched_by, record: match.record };
   } else {
-    const name = fields.customer_name.value;
-    const province = billParsed?.province ?? shipParsed?.province ?? null;
-    const tax = province ? PROVINCE_TAX[province] : null;
+    // Operator edits win over the values proposed from the PDF (a present key, even null, is an edit).
+    const edits = current.new_customer ?? {};
+    const pick = <K extends keyof typeof edits>(key: K, auto: string | null): string | null =>
+      key in edits ? (edits[key] ?? null) : auto;
+    const name = pick("name", fields.customer_name.value);
+    const province = pick("province", billParsed?.province ?? shipParsed?.province ?? taxProvinceOverride);
+    const tax = isProvinceCode(province) ? PROVINCE_TAX[province] : null;
     const proposed: ProposedCustomer = {
       customer_id: null,
       name,
-      address: billParsed?.address ?? shipParsed?.address ?? null,
-      city: billParsed?.city ?? (billParsed ? null : shipParsed?.city ?? null),
+      address: pick("address", billParsed?.address ?? shipParsed?.address ?? null),
+      city: pick("city", billParsed?.city ?? (billParsed ? null : shipParsed?.city ?? null)),
       province,
-      buyer_name: fields.buyer_name.value,
-      buyer_email: fields.buyer_email.value,
-      buyer_phone: fields.buyer_phone.value,
-      payment_terms: fields.terms.value,
+      buyer_name: pick("buyer_name", fields.buyer_name.value),
+      buyer_email: pick("buyer_email", fields.buyer_email.value),
+      buyer_phone: pick("buyer_phone", fields.buyer_phone.value),
+      payment_terms: pick("payment_terms", fields.terms.value),
       tax_rate: tax?.rate ?? null,
       tax_label: tax?.label ?? null,
       folder: name ? customerFolderPath(name) : null,
@@ -197,6 +212,7 @@ export function validateOrder({ extracted, current, refData, documentId }: Valid
   const lines: ValidatedLine[] = current.lines.map((line) => {
     const original = extractedByLine.get(line.line);
     const written = line.part_number_as_written;
+    const partOverride = line.part_override ?? null;
     const key = written ? normalizePartNumber(written) : null;
 
     let our: string | null = null;
@@ -204,9 +220,26 @@ export function validateOrder({ extracted, current, refData, documentId }: Valid
     let customerPart: string | null = null;
     let suggestion: string | null | undefined;
 
-    const direct = key ? partsByNumber.get(key) : undefined;
-    const viaXref = key && !direct ? customerXref.find((x) => normalizePartNumber(x.customer_part_number) === key) : undefined;
-    if (direct) {
+    const overridden = partOverride ? partsByNumber.get(normalizePartNumber(partOverride)) : undefined;
+    const direct = !partOverride && key ? partsByNumber.get(key) : undefined;
+    const viaXref =
+      !partOverride && key && !direct ? customerXref.find((x) => normalizePartNumber(x.customer_part_number) === key) : undefined;
+    if (partOverride) {
+      if (overridden) {
+        our = overridden.part_number;
+        mapping = "override";
+      } else {
+        suggestion = closestMatch(partOverride, refData.parts.map((p) => p.part_number));
+        flags.push(
+          makeFlag(
+            "UNKNOWN_PART",
+            `line ${line.line} ${partOverride} not found in item master${suggestion ? ` (closest: ${suggestion})` : ""}`,
+            { part_number_as_written: written, part_override: partOverride, suggestion },
+            { line: line.line, field: `lines[${line.line}].part_override` },
+          ),
+        );
+      }
+    } else if (direct) {
       our = direct.part_number;
       mapping = "direct";
     } else if (viaXref) {
@@ -287,9 +320,10 @@ export function validateOrder({ extracted, current, refData, documentId }: Valid
     taxRate = record.tax_rate;
     taxLabel = record.tax_label;
   } else {
-    taxProvince = shipParsed?.province ?? billParsed?.province ?? null;
-    if (taxProvince) {
-      const t = PROVINCE_TAX[taxProvince as keyof typeof PROVINCE_TAX];
+    // New customer: ship-to province, then bill-to, then the operator's choice when neither parses.
+    taxProvince = shipParsed?.province ?? billParsed?.province ?? taxProvinceOverride;
+    if (isProvinceCode(taxProvince)) {
+      const t = PROVINCE_TAX[taxProvince];
       taxRate = t.rate;
       taxLabel = t.label;
     }

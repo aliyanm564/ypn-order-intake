@@ -378,14 +378,14 @@ describe("canApprove and acknowledgement keys", () => {
   });
 
   it("needs every ack flag acknowledged", () => {
-    expect(canApprove(order.flags, [])).toBe(false);
-    expect(canApprove(order.flags, [priceAck])).toBe(false);
-    expect(canApprove(order.flags, [priceAck, dateAck])).toBe(true);
-    expect(canApprove([], [])).toBe(true);
+    expect(canApprove(order, [])).toBe(false);
+    expect(canApprove(order, [priceAck])).toBe(false);
+    expect(canApprove(order, [priceAck, dateAck])).toBe(true);
+    expect(canApprove(run(po()), [])).toBe(true);
   });
 
   it("does not accept the old identity-only keys", () => {
-    expect(canApprove(order.flags, ["PRICE_MISMATCH:line=1", "DATE_UNCLEAR"])).toBe(false);
+    expect(canApprove(order, ["PRICE_MISMATCH:line=1", "DATE_UNCLEAR"])).toBe(false);
   });
 
   it("treats an acknowledgement as stale after the price is edited (PO 3 line 1)", () => {
@@ -393,26 +393,26 @@ describe("canApprove and acknowledgement keys", () => {
     const edited = run(PO3, { current });
     // Still a mismatch ($300.00 vs $318.00), but the old acknowledgement was for $298.00.
     expect(edited.flags.map(flagKey)).toContain("PRICE_MISMATCH:line=1");
-    expect(canApprove(edited.flags, [priceAck, dateAck])).toBe(false);
+    expect(canApprove(edited, [priceAck, dateAck])).toBe(false);
     expect(staleAcknowledgements(edited.flags, [priceAck, dateAck])).toEqual([priceAck]);
     const newPriceAck = ackKey(edited.flags.find((f) => f.code === "PRICE_MISMATCH")!);
-    expect(canApprove(edited.flags, [newPriceAck, dateAck])).toBe(true);
+    expect(canApprove(edited, [newPriceAck, dateAck])).toBe(true);
   });
 
   it("treats a date acknowledgement as stale after the date changes", () => {
     const edited = run(PO3, { current: { ...PO3, required_date: "2026-12-14" } });
-    expect(canApprove(edited.flags, [priceAck, dateAck])).toBe(false);
+    expect(canApprove(edited, [priceAck, dateAck])).toBe(false);
   });
 
   it("treats a new-customer acknowledgement as stale after the name changes", () => {
     const ack = ackKey(run(PO5).flags[0]);
     const renamed = run(PO5, { current: { ...PO5, customer_name: "Kestrel Agri Solutions Ltd." } });
-    expect(canApprove(renamed.flags, [ack])).toBe(false);
+    expect(canApprove(renamed, [ack])).toBe(false);
   });
 
   it("is false while a blocking flag exists, whatever is acknowledged", () => {
-    const blocked = run(PO4).flags;
-    expect(canApprove(blocked, blocked.map(ackKey))).toBe(false);
+    const blocked = run(PO4);
+    expect(canApprove(blocked, blocked.flags.map(ackKey))).toBe(false);
   });
 });
 

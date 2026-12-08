@@ -27,7 +27,8 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
+      {/* Pages set their own width: the inbox is centred, the review screen uses the full width. */}
+      <main className="flex min-h-0 w-full flex-1 flex-col">{children}</main>
     </div>
   );
 }
