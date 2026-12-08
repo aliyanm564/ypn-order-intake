@@ -378,7 +378,12 @@ export function ReviewScreen({ id }: { id: string }) {
                 </h1>
                 <StatusBadge status={doc.status} />
               </div>
-              <p className="text-xs text-muted-foreground">Received {formatCalgaryTime(doc.receivedAt)} (Calgary time)</p>
+              <p className="text-xs text-muted-foreground">
+                Received {formatCalgaryTime(doc.receivedAt)} (Calgary time) ·{" "}
+                <Link href={`/activity?doc=${id}`} className="text-primary hover:underline">
+                  Audit trail
+                </Link>
+              </p>
             </div>
 
             {doc.status === "rejected" && (

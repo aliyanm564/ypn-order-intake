@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -174,7 +175,15 @@ export function Inbox() {
                     <TableCell>
                       <div className="flex flex-col items-start gap-1">
                         <StatusBadge status={r.status} />
-                        {r.so_number && <span className="font-mono text-xs text-green-800">{r.so_number}</span>}
+                        {r.so_number && (
+                          <Link
+                            href={`/erp/${r.so_number}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="font-mono text-xs text-green-800 hover:underline"
+                          >
+                            {r.so_number}
+                          </Link>
+                        )}
                         {r.status === "error" && (
                           <div className="flex items-center gap-2">
                             {r.error_message && (

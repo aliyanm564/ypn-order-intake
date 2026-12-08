@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { DemoMenu } from "@/components/nav/demo-menu";
+import { TopNav, TopNavFallback } from "@/components/nav/top-nav";
 import { SignOutButton } from "@/components/sign-out-button";
 import { getCurrentUser } from "@/lib/auth/server";
 
@@ -9,17 +11,15 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <header className="border-b bg-background">
-        <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-6 px-4">
-          <Link href="/" className="font-semibold text-primary">
+        <div className="flex h-14 w-full items-center gap-4 px-4">
+          <Link href="/" className="shrink-0 font-semibold text-primary">
             Prairieforge Order Intake
           </Link>
-          {/* Phase 6 adds the mock-system pages (ERP, CRM, order log, folders, outbox) here. */}
-          <nav className="flex items-center gap-4 text-sm">
-            <Link href="/" className="text-muted-foreground hover:text-foreground">
-              Inbox
-            </Link>
-          </nav>
-          <div className="ml-auto flex items-center gap-2 text-sm">
+          <Suspense fallback={<TopNavFallback />}>
+            <TopNav />
+          </Suspense>
+          <div className="ml-auto flex shrink-0 items-center gap-1 text-sm">
+            <DemoMenu />
             <Suspense fallback={<span className="text-muted-foreground">…</span>}>
               <CurrentUserEmail />
             </Suspense>
@@ -27,7 +27,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           </div>
         </div>
       </header>
-      {/* Pages set their own width: the inbox is centred, the review screen uses the full width. */}
+      {/* Pages set their own width: lists are centred, the review screen uses the full width. */}
       <main className="flex min-h-0 w-full flex-1 flex-col">{children}</main>
     </div>
   );
@@ -35,5 +35,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
 
 async function CurrentUserEmail() {
   const user = await getCurrentUser();
-  return <span className="text-muted-foreground">{user?.email ?? ""}</span>;
+  return (
+    <span className="hidden max-w-48 truncate px-2 text-muted-foreground xl:inline" title={user?.email ?? undefined}>
+      {user?.email ?? ""}
+    </span>
+  );
 }

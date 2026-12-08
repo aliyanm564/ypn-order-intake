@@ -248,7 +248,7 @@ export async function loadReceipt(id: string): Promise<ApprovalReceipt | null> {
     db.from("order_log").select("approved_by_email").eq("intake_document_id", id).maybeSingle(),
     db.from("customer_folder_files").select("folder, file_name, copied_at").eq("intake_document_id", id).order("created_at").limit(1).maybeSingle(),
     db.from("activity_log").select("details").eq("intake_document_id", id).eq("action", "pdf_filing_failed").order("id", { ascending: false }).limit(1).maybeSingle(),
-    db.from("outbox_emails").select("status, actual_to, original_to, error").eq("intake_document_id", id).order("created_at").limit(1).maybeSingle(),
+    db.from("outbox_emails").select("id, status, actual_to, original_to, error").eq("intake_document_id", id).order("created_at").limit(1).maybeSingle(),
     db.from("activity_log").select("actor_email").eq("intake_document_id", id).eq("action", "order_approved").order("id").limit(1).maybeSingle(),
   ]);
 

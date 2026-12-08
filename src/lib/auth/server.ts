@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { User } from "@supabase/supabase-js";
+import { redirect } from "next/navigation";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -25,4 +26,11 @@ export function unauthorized(): Response {
  */
 export async function requireUser(): Promise<User | Response> {
   return (await getCurrentUser()) ?? unauthorized();
+}
+
+/** For server pages: the user, or a redirect to /login (the proxy normally gets there first). */
+export async function requirePageUser(): Promise<User> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  return user;
 }
