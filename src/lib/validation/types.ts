@@ -132,12 +132,14 @@ export type CustomerMatch =
   | {
       kind: "matched";
       customer_id: string;
-      matched_by: "email_domain" | "name";
+      /** operator: picked on the review screen (customer_override). */
+      matched_by: "email_domain" | "name" | "operator";
       record: RefCustomer;
     }
   | { kind: "new"; proposed: ProposedCustomer };
 
-export type PartMappingSource = "direct" | "xref" | "unknown";
+/** override: the operator chose the part (part_override) instead of the printed number. */
+export type PartMappingSource = "direct" | "xref" | "override" | "unknown";
 
 export type ValidatedLine = {
   line: number;
@@ -179,11 +181,38 @@ export type ValidatedOrder = {
   flags: Flag[];
 };
 
+// ---------------------------------------------------------------------------
+// Review-screen overrides (stored with the edits in intake_documents.current_json)
+// ---------------------------------------------------------------------------
+
+/** A line as edited on the review screen: the extracted line plus an optional part swap. */
+export type ReviewLine = ExtractedLine & {
+  /** Our part number chosen by the operator (e.g. "Use PF-CVR-2200"). The printed number is kept as written. */
+  part_override?: string | null;
+};
+
+/** Pick an existing customer by id, or force "new customer". */
+export type CustomerOverride = { kind: "existing"; customer_id: string } | { kind: "new" };
+
+/** Operator edits to the proposed new-customer record. Tax and folder are derived, not edited. */
+export type NewCustomerEdits = Partial<
+  Pick<ProposedCustomer, "name" | "address" | "city" | "province" | "buyer_name" | "buyer_email" | "buyer_phone" | "payment_terms">
+>;
+
+/** The extraction with operator edits applied, plus the review overrides. */
+export type ReviewCurrent = Omit<PurchaseOrderExtraction, "lines"> & {
+  lines: ReviewLine[];
+  /** Province for tax, used only when none can be parsed from the ship-to / bill-to address. */
+  tax_province?: string | null;
+  customer_override?: CustomerOverride | null;
+  new_customer?: NewCustomerEdits | null;
+};
+
 export type ValidateOrderInput = {
   /** The extraction exactly as returned by the AI. */
   extracted: PurchaseOrderExtraction;
-  /** The extraction with operator edits applied (or `extracted` itself before any edits). */
-  current: PurchaseOrderExtraction;
+  /** The extraction with operator edits and overrides applied (or `extracted` itself before any edits). */
+  current: ReviewCurrent;
   refData: RefData;
   /** This intake document's id, so the duplicate check never matches the document itself. */
   documentId: string;

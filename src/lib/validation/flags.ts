@@ -77,16 +77,6 @@ export function ackKey(flag: Pick<Flag, "code" | "line" | "field" | "details">):
   return Object.keys(values).length ? `${flagKey(flag)}|${JSON.stringify(values)}` : flagKey(flag);
 }
 
-/**
- * Approve is allowed only when there is no blocking flag and every ack flag
- * has a matching acknowledgement. An acknowledgement whose ackKey no longer
- * matches (values changed since it was given) is stale and does not count.
- */
-export function canApprove(flags: Flag[], acknowledgedAckKeys: Iterable<string>): boolean {
-  const acknowledged = new Set(acknowledgedAckKeys);
-  return flags.every((f) => f.severity === "ack" && acknowledged.has(ackKey(f)));
-}
-
 /** Acknowledgements that no longer match any current flag (to show as stale or drop). */
 export function staleAcknowledgements(flags: Flag[], acknowledgedAckKeys: Iterable<string>): string[] {
   const current = new Set(flags.map(ackKey));
