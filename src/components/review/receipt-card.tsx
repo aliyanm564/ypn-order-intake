@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckIcon, XIcon } from "lucide-react";
+import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import type { ApprovalReceipt, SystemStatus } from "@/lib/approve/receipt";
@@ -9,17 +10,28 @@ import { cn } from "@/lib/utils";
 
 type Props = { receipt: ApprovalReceipt; retrying: boolean; onRetry: () => void };
 
-// Phase 7 turns these names into links to the mock-system pages.
-const ROWS: { key: keyof ApprovalReceipt["systems"]; name: string }[] = [
-  { key: "erp", name: "ERP" },
-  { key: "crm", name: "CRM" },
-  { key: "orderLog", name: "Order log" },
-  { key: "folder", name: "Customer folder" },
-  { key: "email", name: "Email" },
-  { key: "audit", name: "Audit log" },
+const ROWS: { key: keyof ApprovalReceipt["systems"]; name: string; href: (r: ApprovalReceipt) => string }[] = [
+  { key: "erp", name: "ERP", href: (r) => `/erp/${r.soNumber}` },
+  { key: "crm", name: "CRM", href: (r) => `/crm/${r.customer.id}` },
+  { key: "orderLog", name: "Order log", href: () => "/order-log" },
+  { key: "folder", name: "Customer folder", href: (r) => `/folders#${r.customer.id}` },
+  { key: "email", name: "Email", href: (r) => (r.outboxEmailId ? `/outbox/${r.outboxEmailId}` : "/outbox") },
+  { key: "audit", name: "Audit log", href: (r) => `/activity?doc=${r.documentId}` },
 ];
 
-function Row({ name, status, retrying, onRetry }: { name: string; status: SystemStatus; retrying: boolean; onRetry: () => void }) {
+function Row({
+  name,
+  href,
+  status,
+  retrying,
+  onRetry,
+}: {
+  name: string;
+  href: string;
+  status: SystemStatus;
+  retrying: boolean;
+  onRetry: () => void;
+}) {
   return (
     <li className="flex items-start gap-2.5 py-1.5">
       <span
@@ -31,7 +43,9 @@ function Row({ name, status, retrying, onRetry }: { name: string; status: System
       >
         {status.ok ? <CheckIcon className="size-3" /> : <XIcon className="size-3" />}
       </span>
-      <span className="w-32 shrink-0 font-medium">{name}</span>
+      <Link href={href} className="w-32 shrink-0 font-medium text-primary hover:underline">
+        {name}
+      </Link>
       <span className="min-w-0 flex-1">
         <span className={cn(name === "Customer folder" && "font-mono text-xs")}>{status.label}</span>
         {!status.ok && status.error && <span className="block text-xs text-red-700">{status.error}</span>}
@@ -63,7 +77,7 @@ export function ReceiptCard({ receipt, retrying, onRetry }: Props) {
       </p>
       <ul className="divide-y divide-green-100">
         {ROWS.map((r) => (
-          <Row key={r.key} name={r.name} status={receipt.systems[r.key]} retrying={retrying} onRetry={onRetry} />
+          <Row key={r.key} name={r.name} href={r.href(receipt)} status={receipt.systems[r.key]} retrying={retrying} onRetry={onRetry} />
         ))}
       </ul>
     </section>

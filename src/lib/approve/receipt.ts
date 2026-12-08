@@ -11,6 +11,8 @@ export type ApprovalReceipt = {
   approvedAt: string | null;
   approvedByEmail: string | null;
   customer: { id: string; name: string | null; isNew: boolean };
+  /** For links from the receipt to the outbox page. */
+  outboxEmailId: string | null;
   systems: {
     erp: SystemStatus;
     crm: SystemStatus;
@@ -33,7 +35,7 @@ export type ReceiptRows = {
   folder: { folder: string; file_name: string; copied_at: string | null } | null;
   /** Error from the latest pdf_filing_failed entry, if the copy hasn't succeeded. */
   folderError: string | null;
-  outbox: { status: string; actual_to: string; original_to: string; error: string | null } | null;
+  outbox: { id?: string; status: string; actual_to: string; original_to: string; error: string | null } | null;
   audit: { actor_email: string | null } | null;
 };
 
@@ -51,6 +53,7 @@ export function buildReceipt(r: ReceiptRows): ApprovalReceipt | null {
     approvedAt: r.approvedAt,
     approvedByEmail: r.orderLog?.approved_by_email ?? r.audit?.actor_email ?? null,
     customer: { id: r.erp.customer_id, name: r.customerName, isNew },
+    outboxEmailId: r.outbox?.id ?? null,
     systems: {
       erp: { ok: true, label: r.erp.so_number },
       crm: { ok: hasPoReceived, label: `activity added${isNew ? ` (+ new customer ${r.erp.customer_id})` : ""}` },

@@ -27,4 +27,4 @@ export function createScriptAdminClient() {
   );
 }
 
-export const BUCKETS = ["intake", "customer-folders"] as const;
+export { BUCKETS } from "../../src/lib/demo/reset";
