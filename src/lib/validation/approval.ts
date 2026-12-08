@@ -5,7 +5,7 @@
 import { ackKey } from "./flags";
 import type { Flag, ValidatedOrder } from "./types";
 
-type ApprovalInput = Pick<ValidatedOrder, "flags" | "totals" | "lines">;
+type ApprovalInput = Pick<ValidatedOrder, "flags" | "totals" | "lines"> & Partial<Pick<ValidatedOrder, "fields" | "customer">>;
 
 function blockingReason(flag: Flag): string {
   const d = flag.details ?? {};
@@ -47,6 +47,13 @@ export function approvalBlockers(validated: ApprovalInput, acknowledgedAckKeys: 
   const reasons: string[] = [];
 
   for (const f of validated.flags) if (f.severity === "blocking") reasons.push(blockingReason(f));
+
+  // Values the ERP order, the new customer record and the confirmation email can't do without.
+  if (validated.fields && !validated.fields.po_number.value?.trim()) reasons.push("Enter the PO number");
+  if (validated.customer?.kind === "new" && !validated.customer.proposed.name?.trim()) {
+    reasons.push("Enter the new customer's name");
+  }
+  if (validated.fields && !validated.fields.buyer_email.value?.trim()) reasons.push("Add a buyer email for the confirmation");
 
   if (validated.lines.length === 0) reasons.push("The order has no lines");
   else if (validated.totals.tax === null) {

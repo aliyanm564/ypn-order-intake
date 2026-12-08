@@ -314,3 +314,14 @@ describe("planReject", () => {
     }
   });
 });
+
+describe("approvalBlockers: values approval can't do without", () => {
+  it("needs a PO number, a buyer email and a new customer's name", () => {
+    const v = run(PO5, { ...PO5, po_number: " ", buyer_email: null, new_customer: { name: "" } });
+    expect(approvalBlockers(v, v.flags.map(ackKey))).toEqual([
+      "Enter the PO number",
+      "Enter the new customer's name",
+      "Add a buyer email for the confirmation",
+    ]);
+  });
+});

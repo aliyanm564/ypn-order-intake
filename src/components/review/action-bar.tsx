@@ -10,11 +10,13 @@ type Props = {
   blockers: string[];
   saveState: SaveState;
   saveError: string | null;
+  approving: boolean;
+  onApprove: () => void;
   onReject: () => void;
 };
 
-/** Sticky bottom bar. Approve stays disabled in Phase 5; Phase 6 wires it up. */
-export function ActionBar({ blockers, saveState, saveError, onReject }: Props) {
+/** Sticky bottom bar: Approve (enabled when nothing blocks it), Reject, save status. */
+export function ActionBar({ blockers, saveState, saveError, approving, onApprove, onReject }: Props) {
   return (
     <div className="sticky bottom-0 z-10 border-t bg-background/95 px-6 py-3 backdrop-blur">
       {blockers.length > 0 ? (
@@ -31,14 +33,19 @@ export function ActionBar({ blockers, saveState, saveError, onReject }: Props) {
         </div>
       ) : (
         <p className="mb-2 flex items-center gap-1 text-xs text-green-700">
-          <CheckCircle2Icon className="size-3.5" /> Ready to approve: enabled in the next phase.
+          <CheckCircle2Icon className="size-3.5" /> Ready to approve.
         </p>
       )}
       <div className="flex items-center gap-3">
-        <Button disabled title={blockers.length ? blockers.join("\n") : "Ready to approve: enabled in the next phase"}>
-          Approve
+        <Button
+          disabled={blockers.length > 0 || approving}
+          title={blockers.length ? blockers.join("\n") : undefined}
+          onClick={onApprove}
+        >
+          {approving && <Loader2Icon className="animate-spin" />}
+          {approving ? "Approving…" : "Approve"}
         </Button>
-        <Button variant="outline" onClick={onReject}>
+        <Button variant="outline" disabled={approving} onClick={onReject}>
           Reject
         </Button>
         <span className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground" aria-live="polite">

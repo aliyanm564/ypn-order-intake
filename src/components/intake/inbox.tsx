@@ -174,6 +174,7 @@ export function Inbox() {
                     <TableCell>
                       <div className="flex flex-col items-start gap-1">
                         <StatusBadge status={r.status} />
+                        {r.so_number && <span className="font-mono text-xs text-green-800">{r.so_number}</span>}
                         {r.status === "error" && (
                           <div className="flex items-center gap-2">
                             {r.error_message && (

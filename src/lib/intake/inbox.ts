@@ -17,6 +17,8 @@ export type InboxRow = {
   blocking: number;
   /** Flags that still need an acknowledge click. */
   needs_ack: number;
+  /** Sales order number once approved. */
+  so_number: string | null;
 };
 
 export type IntakeListRecord = {
@@ -29,9 +31,15 @@ export type IntakeListRecord = {
   flags: unknown;
   acknowledged_flags: unknown;
   validated_json: unknown;
+  erp_sales_orders?: { so_number: string } | { so_number: string }[] | null;
 };
 
 const asArray = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
+
+function soNumberOf(v: IntakeListRecord["erp_sales_orders"]): string | null {
+  if (!v) return null;
+  return Array.isArray(v) ? (v[0]?.so_number ?? null) : v.so_number;
+}
 
 export function toInboxRow(r: IntakeListRecord): InboxRow {
   const validated = (r.validated_json ?? null) as ValidatedOrder | null;
@@ -58,6 +66,7 @@ export function toInboxRow(r: IntakeListRecord): InboxRow {
     status: r.status,
     error_message: r.error_message,
     blocking: flags.filter((f) => f.severity === "blocking").length,
-    needs_ack: flags.filter((f) => f.severity === "ack" && !acked.has(ackKey(f))).length,
+    needs_ack: r.status === "approved" ? 0 : flags.filter((f) => f.severity === "ack" && !acked.has(ackKey(f))).length,
+    so_number: soNumberOf(r.erp_sales_orders),
   };
 }
