@@ -1,3 +1,4 @@
+import { loadReceipt } from "@/lib/approve/server";
 import { requireUser } from "@/lib/auth/server";
 import { getServerEnv } from "@/lib/env.server";
 import { planRevalidate, planSave, storedCurrent, storedExtraction } from "@/lib/review/save";
@@ -33,7 +34,9 @@ export async function GET(_request: Request, ctx: Ctx) {
   }
 
   const extracted = storedExtraction(row);
+  const receipt = row.status === "approved" ? await loadReceipt(id) : null;
   return Response.json({
+    receipt,
     document: {
       id: row.id,
       status: row.status,

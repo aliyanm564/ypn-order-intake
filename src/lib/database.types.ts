@@ -841,6 +841,7 @@ export type Database = {
         }
         Returns: string
       }
+      approve_order: { Args: { payload: Json }; Returns: Json }
       next_so_number: { Args: Record<PropertyKey, never>; Returns: string }
       reset_demo: { Args: Record<PropertyKey, never>; Returns: undefined }
       verify_activity_log_chain: {

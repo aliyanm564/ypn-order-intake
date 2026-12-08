@@ -15,7 +15,7 @@ export async function GET() {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("intake_documents")
-    .select("id, received_at, original_filename, po_number, status, error_message, flags, acknowledged_flags, validated_json")
+    .select("id, received_at, original_filename, po_number, status, error_message, flags, acknowledged_flags, validated_json, erp_sales_orders(so_number)")
     .order("received_at", { ascending: false })
     .limit(LIST_LIMIT);
   if (error) return Response.json({ error: "Could not load the inbox." }, { status: 500 });

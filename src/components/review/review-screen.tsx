@@ -24,6 +24,7 @@ import {
   setNewCustomerField,
   setTaxProvince,
 } from "@/lib/review/editing";
+import type { ApprovalReceipt } from "@/lib/approve/receipt";
 import { buildConfirmationEmail, type EmailDraft } from "@/lib/review/email";
 import {
   approvalBlockers,
@@ -42,6 +43,8 @@ import { EmailPreview } from "./email-preview";
 import { FlagsPanel } from "./flags-panel";
 import { HeaderFields } from "./header-fields";
 import { LinesTable } from "./lines-table";
+import { ApproveDialog } from "./approve-dialog";
+import { ReceiptCard } from "./receipt-card";
 import { RejectDialog } from "./reject-dialog";
 import { Totals } from "./totals";
 
@@ -69,6 +72,7 @@ type Loaded = {
   validated: ValidatedOrder | null;
   refData: RefData;
   demoRedirectTo: string;
+  receipt: ApprovalReceipt | null;
 };
 
 type Snapshot = { current: ReviewCurrent | null; acks: string[]; emailDraft: EmailDraft | null; version: number };
@@ -91,6 +95,15 @@ export function ReviewScreen({ id }: { id: string }) {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [rejectOpen, setRejectOpen] = useState(false);
   const [retrying, setRetrying] = useState(false);
+  const [approveOpen, setApproveOpen] = useState(false);
+  const [approving, setApproving] = useState(false);
+  const [completing, setCompleting] = useState(false);
+
+  // Autosave bookkeeping (declared before load(), which resets it).
+  const latest = useRef<Snapshot>({ current: null, acks: [], emailDraft: null, version: 0 });
+  const inFlight = useRef(false);
+  const again = useRef(false);
+  const savedVersion = useRef(0);
 
   // ---------------------------------------------------------------- loading
   const load = useCallback(async () => {
@@ -108,6 +121,8 @@ export function ReviewScreen({ id }: { id: string }) {
     setAcks(doc.acknowledgedKeys);
     setEmailDraft(doc.emailDraft);
     setVersion(0);
+    savedVersion.current = 0;
+    latest.current = { current: cur, acks: doc.acknowledgedKeys, emailDraft: doc.emailDraft, version: 0 };
     setRemovedCache({});
     setServer(cur && loaded.validated ? { forCurrent: cur, validated: loaded.validated } : null);
     setSaveState("idle");
@@ -176,13 +191,9 @@ export function ReviewScreen({ id }: { id: string }) {
   };
 
   // ---------------------------------------------------------------- autosave
-  const latest = useRef<Snapshot>({ current: null, acks: [], emailDraft: null, version: 0 });
   useEffect(() => {
     latest.current = { current, acks, emailDraft, version };
   }, [current, acks, emailDraft, version]);
-  const inFlight = useRef(false);
-  const again = useRef(false);
-  const savedVersion = useRef(0);
 
   /** Sends the latest snapshot of the edits. */
   const saveOnce = useCallback(async (): Promise<void> => {
@@ -268,6 +279,48 @@ export function ReviewScreen({ id }: { id: string }) {
     return null;
   }
 
+  /** Saves any pending edits first, so the server approves exactly what is on screen. */
+  async function approve() {
+    if (approving) return;
+    setApproving(true);
+    try {
+      await save();
+      if (latest.current.version !== savedVersion.current) {
+        toast.error("Your latest edits aren't saved yet. Try again in a moment.");
+        return;
+      }
+      const res = await fetch(`/api/intake/${id}/approve`, { method: "POST" });
+      const body = (await res.json().catch(() => ({}))) as { error?: string; blockers?: string[]; receipt?: ApprovalReceipt };
+      if (res.ok) {
+        toast.success(`Approved as ${body.receipt?.soNumber ?? "a sales order"}.`);
+        setApproveOpen(false);
+      } else if (res.status === 409) {
+        setApproveOpen(false);
+        toast.error(body.error ?? "Can't approve yet.", {
+          description: body.blockers?.length ? body.blockers.join(" · ") : undefined,
+          duration: 10_000,
+        });
+      } else {
+        toast.error(body.error ?? "Approve failed. Nothing was written; try again.");
+      }
+      await load();
+    } finally {
+      setApproving(false);
+    }
+  }
+
+  async function completeApproval() {
+    setCompleting(true);
+    const res = await fetch(`/api/intake/${id}/complete-approval`, { method: "POST" });
+    const body = (await res.json().catch(() => ({}))) as { error?: string; receipt?: ApprovalReceipt };
+    setCompleting(false);
+    if (res.ok && body.receipt) {
+      setData((d) => (d ? { ...d, receipt: body.receipt! } : d));
+      if (body.receipt.pending) toast.error("Some steps still failed. See the receipt.");
+      else toast.success("All steps done.");
+    } else toast.error(body.error ?? "Retry failed.");
+  }
+
   async function retry() {
     setRetrying(true);
     const res = await fetch(`/api/intake/${id}/process`, { method: "POST" });
@@ -334,11 +387,14 @@ export function ReviewScreen({ id }: { id: string }) {
                 {doc.rejectedAt && <> on {formatCalgaryTime(doc.rejectedAt)}</>}: {doc.rejectReason}
               </div>
             )}
-            {doc.status === "approved" && (
-              <div className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">
-                Approved{doc.approvedAt && <> on {formatCalgaryTime(doc.approvedAt)}</>}. Read only.
-              </div>
-            )}
+            {doc.status === "approved" &&
+              (data.receipt ? (
+                <ReceiptCard receipt={data.receipt} retrying={completing} onRetry={completeApproval} />
+              ) : (
+                <div className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">
+                  Approved{doc.approvedAt && <> on {formatCalgaryTime(doc.approvedAt)}</>}. Read only.
+                </div>
+              ))}
             {isInProgress(doc.status) && (
               <div className="flex items-center gap-2 rounded-lg border bg-blue-50 px-3 py-2 text-sm text-blue-800">
                 <Loader2Icon className="size-4 animate-spin" /> Still being read by the AI…
@@ -402,11 +458,28 @@ export function ReviewScreen({ id }: { id: string }) {
         </div>
 
         {editable && validated && (
-          <ActionBar blockers={blockers} saveState={saveState} saveError={saveError} onReject={() => setRejectOpen(true)} />
+          <ActionBar
+            blockers={blockers}
+            saveState={saveState}
+            saveError={saveError}
+            approving={approving}
+            onApprove={() => setApproveOpen(true)}
+            onReject={() => setRejectOpen(true)}
+          />
         )}
       </div>
 
       <RejectDialog open={rejectOpen} onOpenChange={setRejectOpen} onReject={reject} />
+      {editable && validated && (
+        <ApproveDialog
+          open={approveOpen}
+          onOpenChange={setApproveOpen}
+          validated={validated}
+          redirectTo={data.demoRedirectTo}
+          approving={approving}
+          onConfirm={approve}
+        />
+      )}
     </div>
   );
 }
